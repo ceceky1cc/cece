@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Digital Valentine</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #ffebf0;
+            --pink-mid: #ff85a2;
+            --pink-dark: #ff4d6d;
+        }
+
+        body {
+            background-color: var(--pink-light);
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #4a4a4a;
+        }
+
+        .card-container {
+            max-width: 600px;
+            width: 90%;
+            background: white;
+            margin: 50px 0;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.2);
+            text-align: center;
+            border: 5px solid var(--pink-mid);
+        }
+
+        h1 { font-family: 'Pacifico', cursive; color: var(--pink-dark); font-size: 2.5rem; }
+        
+        .message-section {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d81b60;
+            margin: 20px 0;
+            line-height: 1.4;
+        }
+
+        /* The Interactive Heart */
+        #heart-reveal {
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 30px auto;
+            position: relative;
+        }
+
+        .heart-icon {
+            font-size: 80px;
+            color: var(--pink-dark);
+            animation: beat 1s infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        #hidden-surprise {
+            display: none;
+            background: #fff0f3;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px dashed var(--pink-dark);
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* Guestbook */
+        .guestbook {
+            margin-top: 40px;
+            text-align: left;
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid var(--pink-mid);
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: var(--pink-dark);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .entry {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <h1>Happy Valentine's Day!</h1>
+        
+        <div class="message-section">
+            To my favorite person,<br>
+            You make every day feel like a celebration. <br>
+            Thank you for being you!
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--pink-light);">
+
+        <div id="heart-reveal" onclick="revealSurprise()">
+            <p>Click (or "Blow") the heart to reveal a surprise!</p>
+            <div class="heart-icon">❤️</div>
+        </div>
+        <div id="hidden-surprise">
+            ✨ SURPRISE: You've won a lifetime supply of my hugs and a dinner date tonight! ✨
+        </div>
+
+        <h3>Our Shared Memories</h3>
+        <input type="file" id="imageInput" accept="image/*" onchange="handleImage(event)">
+        <div class="gallery" id="gallery"></div>
+
+        <div class="guestbook">
+            <h3>Digital Guestbook</h3>
+            <div id="guestbook-entries"></div>
+            <input type="text" id="guestName" placeholder="Your Name">
+            <textarea id="guestMessage" placeholder="Leave a sweet note..."></textarea>
+            <button onclick="addEntry()">Post Note 💖</button>
+        </div>
+    </div>
+
+    <script>
+        // Confetti Launch
+        window.onload = () => {
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4d6d', '#ff85a2', '#ffffff']
+            });
+        };
+
+        // Heart Reveal Logic
+        function revealSurprise() {
+            const heart = document.querySelector('.heart-icon');
+            const surprise = document.getElementById('hidden-surprise');
+            heart.style.transform = 'scale(0)';
+            heart.style.transition = '0.5s';
+            setTimeout(() => {
+                heart.style.display = 'none';
+                surprise.style.display = 'block';
+                confetti({ particleCount: 50, spread: 50 });
+            }, 500);
+        }
+
+        // Gallery Logic
+        function handleImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const img = document.createElement('img');
+                img.src = reader.result;
+                document.getElementById('gallery').appendChild(img);
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // Guestbook Logic
+        function addEntry() {
+            const name = document.getElementById('guestName').value;
+            const msg = document.getElementById('guestMessage').value;
+            if(!name || !msg) return;
+
+            const entry = document.createElement('div');
+            entry.className = 'entry';
+            entry.innerHTML = `<strong>${name}:</strong> ${msg}`;
+            document.getElementById('guestbook-entries').appendChild(entry);
+            
+            document.getElementById('guestName').value = '';
+            document.getElementById('guestMessage').value = '';
+        }
+    </script>
+</body>
+</html>
